@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Entorno
+.venv/
+
+# Django
+db.sqlite3
+
+# Variables de entorno
+.env
+
+# VSCode
+.vscode/
