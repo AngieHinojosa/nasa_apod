@@ -1,0 +1,89 @@
+{% load static %}
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NASA APOD</title>
+  <link rel="stylesheet" href="{% static 'nasa_apod/styles.css' %}">
+</head>
+
+<body>
+
+  <header class="hero">
+    <div class="contenedor">
+      <h1 class="hero__title">APOD — Astronomy Picture of the Day</h1>
+      <p class="hero__subtitle">Ingresa una fecha para acceder a la Imagen Astronómica de la NASA de ese día.</p>
+
+      <!-- formulario -->
+      <form method="post" novalidate>
+        {% csrf_token %}  
+        <div class="campo">
+          {{ form.fecha.label_tag }}
+          {{ form.fecha }}
+        
+          <!-- si hay errores se muestran -->
+          {% if form.fecha.errors %}
+              <div class="errores">
+                {% for e in form.fecha.errors %}{{ e }}<br>{% endfor %}
+              </div>
+          {% endif %}
+        </div>
+        <button type="submit">Buscar</button>
+      </form>
+  </header>
+  
+  <!-- resultado APOD -->
+  <main class="contenedor">
+    <!-- se muestra la fecha confirmada -->
+      {% if fecha_confirmada %}
+        <p class="muted">Fecha seleccionada: {{ fecha_confirmada }}</p>
+      {% endif %}
+    </div>
+    
+    {% if apod %}
+      <div class="card">
+        {% if apod.ok %}
+          <div class="resultado__head">
+            <h2 class="resultado__title">{{ apod.titulo }}</h2>
+          </div>
+
+          {% if apod.media_type == "image" and apod.imagen_url %}
+            <img src="{{ apod.imagen_url }}" alt="Imagen APOD" class="resultado__img">
+          {% else %}
+            <div class="errores">No hay imagen disponible para esta fecha.</div>
+          {% endif %}
+        {% else %}
+          <!-- mensaje de error -->
+          <div class="errores">{{ apod.error }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </main>
+
+  <script>
+    (function () {
+      var input = document.getElementById('campo-fecha'); 
+      if (!input) return;
+
+      // función que transforma dd-mm-aaaa en aaaa-mm-dd
+      function aISODesdeDDMMAAAA(txt) {
+        var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(txt).trim());
+        if (!m) return null;
+        return m[3] + '-' + m[2] + '-' + m[1];
+      }
+
+      // al enviar el formulario, se revisa el formato de la fecha
+      var form = input.closest('form');
+      if (form) {
+        form.addEventListener('submit', function () {
+          var iso = aISODesdeDDMMAAAA(input.value);
+          if (iso) input.value = iso;
+        });
+      }
+    })();
+  </script>
+  
+</body>
+</html>
